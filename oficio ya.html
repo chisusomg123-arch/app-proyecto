@@ -1,0 +1,1491 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Oficios Ya! Premium - Seguridad y Confianza Vecinal</title>
+    <!-- Tailwind CSS para Estilos de Alta Fidelidad -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons para una UI Premium -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#fffbeb',
+                            100: '#fef3c7',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                            900: '#78350f',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Estilos personalizados para animaciones y scrollbar */
+        .glass {
+            background: rgba(24, 24, 27, 0.6);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        .radar-animation {
+            animation: ping 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+        }
+        .shimmer-premium {
+            background: linear-gradient(90deg, #f59e0b 25%, #fbbf24 50%, #f59e0b 75%);
+            background-size: 200% 100%;
+            animation: shimmer 2.5s infinite linear;
+        }
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #09090b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #27272a;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body class="bg-zinc-950 text-zinc-100 min-h-screen font-sans antialiased transition-colors duration-300">
+
+    <!-- ==========================================
+        HEADER / NAVEGACIÓN
+        ========================================== -->
+    <header class="border-b border-zinc-800/80 sticky top-0 z-40 bg-zinc-950/90 glass">
+        <div class="max-w-7xl mx-auto px-4 md:px-6 h-20 flex items-center justify-between">
+            <!-- Brand Logo -->
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-amber-500 via-orange-500 to-red-600 p-[2px]">
+                    <div class="w-full h-full bg-zinc-950 rounded-[14px] flex items-center justify-center">
+                        <span class="font-black text-lg text-amber-500">O!</span>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="font-extrabold text-xl tracking-tight bg-gradient-to-r from-white via-zinc-200 to-amber-400 bg-clip-text text-transparent">
+                            Oficios Ya!
+                        </span>
+                        <span class="px-2 py-0.5 text-[9px] font-bold bg-amber-500/10 text-amber-400 border border-amber-500/30 rounded-full tracking-widest uppercase">
+                            Hiperlocal
+                        </span>
+                    </div>
+                    <p class="text-[10px] text-zinc-400">Emergencias del hogar con confianza vecinal</p>
+                </div>
+            </div>
+
+            <!-- Tabs de Navegación (Solo visibles si está autenticado) -->
+            <div id="nav-tabs" class="hidden flex items-center gap-2 bg-zinc-900 p-1 rounded-xl border border-zinc-850">
+                <button id="btn-tab-demo" onclick="switchTab('demo')" class="flex items-center gap-2 px-4 py-2 rounded-lg text-xs md:text-sm font-bold transition-all bg-amber-500 text-zinc-950 shadow-md">
+                    <i data-lucide="smartphone" class="w-4 h-4"></i>
+                    Panel de Operaciones
+                </button>
+                <button id="btn-tab-business" onclick="switchTab('business')" class="flex items-center gap-2 px-4 py-2 rounded-lg text-xs md:text-sm font-bold transition-all text-zinc-400 hover:text-white">
+                    <i data-lucide="book-open" class="w-4 h-4"></i>
+                    Análisis y Fundamentos
+                </button>
+            </div>
+
+            <!-- Perfil / Cerrar Sesión / Estado Premium -->
+            <div class="flex items-center gap-3">
+                <div id="user-badge" class="hidden items-center gap-2 bg-zinc-900/80 border border-zinc-800 px-3 py-1.5 rounded-xl">
+                    <span id="user-avatar" class="text-sm">👤</span>
+                    <div class="text-left">
+                        <div class="flex items-center gap-1">
+                            <p id="user-display-name" class="text-xs font-bold text-white leading-none"></p>
+                            <span id="badge-premium-star" class="hidden text-amber-400 font-mono text-[10px]" title="Suscripción Premium Activa">👑</span>
+                        </div>
+                        <span id="user-display-role" class="text-[9px] text-amber-400 uppercase tracking-widest font-mono"></span>
+                    </div>
+                    <button onclick="logout()" class="ml-2 p-1 text-zinc-500 hover:text-red-400 transition-colors" title="Cerrar Sesión">
+                        <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                    </button>
+                </div>
+                <button onclick="toggleTheme()" class="p-2.5 rounded-xl border border-zinc-800 hover:bg-zinc-900 transition-all text-zinc-400 hover:text-white" id="theme-toggler">
+                    <i data-lucide="sun" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Notificación Customizada en pantalla -->
+    <div id="custom-toast" class="fixed top-24 right-6 bg-zinc-900 border border-zinc-800 p-4 rounded-2xl shadow-2xl flex items-center gap-3 transform translate-x-80 opacity-0 transition-all duration-300 z-50">
+        <div id="toast-icon-bg" class="p-2 rounded-xl">
+            <i id="toast-icon" class="w-5 h-5"></i>
+        </div>
+        <div>
+            <p id="toast-title" class="text-xs font-black text-white"></p>
+            <p id="toast-message" class="text-[11px] text-zinc-400 mt-0.5"></p>
+        </div>
+    </div>
+
+    <!-- ==========================================
+        PIZARRA PRINCIPAL
+        ========================================== -->
+    <main class="max-w-7xl mx-auto px-4 md:px-6 py-8">
+        
+        <!-- ==========================================
+            VISTA DE INICIO DE SESIÓN / REGISTRO SEGURIZADO CON DNI
+            ========================================== -->
+        <div id="view-auth" class="max-w-xl mx-auto my-12 bg-zinc-900/40 border border-zinc-800/80 rounded-3xl p-6 md:p-8 backdrop-blur-sm relative overflow-hidden">
+            <div class="absolute right-0 top-0 w-32 h-32 bg-amber-500/10 rounded-full blur-2xl"></div>
+            
+            <div class="text-center mb-8">
+                <span class="text-[10px] font-bold uppercase tracking-widest text-amber-500 bg-amber-500/10 px-3 py-1 rounded-md border border-amber-500/20">
+                    Control de Acceso Hiperlocal Peruano
+                </span>
+                <h2 class="text-2xl md:text-3xl font-black text-white mt-4">Bienvenido a Oficios Ya!</h2>
+                <p class="text-xs text-zinc-400 mt-1 max-w-sm mx-auto leading-relaxed">
+                    Para resguardar la seguridad de nuestra comunidad vecinal, verificamos la identidad de todos los miembros usando RENIEC.
+                </p>
+            </div>
+
+            <!-- Selector de Rol de Entrada -->
+            <div class="grid grid-cols-2 gap-4 mb-6">
+                <button onclick="setAuthRole('cliente')" id="role-btn-cliente" class="p-4 rounded-2xl border transition-all text-center flex flex-col items-center gap-2 bg-amber-500/10 border-amber-500/40 text-white">
+                    <span class="text-3xl">🏠</span>
+                    <div>
+                        <p class="font-bold text-xs">Soy Vecino</p>
+                        <p class="text-[9px] text-zinc-500 mt-0.5">Busco técnicos</p>
+                    </div>
+                </button>
+                <button onclick="setAuthRole('trabajador')" id="role-btn-trabajador" class="p-4 rounded-2xl border transition-all text-center flex flex-col items-center gap-2 bg-zinc-950/60 border-zinc-800 text-zinc-400 hover:border-zinc-700">
+                    <span class="text-3xl">👷‍♂️</span>
+                    <div>
+                        <p class="font-bold text-xs">Soy Técnico</p>
+                        <p class="text-[9px] text-zinc-500 mt-0.5">Ofrezco servicios</p>
+                    </div>
+                </button>
+            </div>
+
+            <!-- Formulario de Validación de Identidad -->
+            <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="space-y-4">
+                <div>
+                    <label class="text-[10px] font-bold text-zinc-400 uppercase tracking-wider block mb-1.5">N° Documento Nacional de Identidad (DNI)</label>
+                    <div class="relative">
+                        <input type="text" id="auth-dni" required max-length="8" placeholder="Ingresa los 8 dígitos de tu DNI" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-3 text-sm text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-amber-500 font-mono">
+                        <button type="button" onclick="simularVerificacionReniec()" class="absolute right-2 top-2 px-3 py-1.5 bg-zinc-900 border border-zinc-800 text-[10px] font-bold text-amber-500 rounded-lg hover:text-white transition-all">
+                            Consultar RENIEC
+                        </button>
+                    </div>
+                    <span id="reniec-status" class="text-[9px] text-zinc-500 block mt-1 font-mono">DNI sujeto a validación oficial del Estado</span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="text-[10px] font-bold text-zinc-400 uppercase tracking-wider block mb-1.5">Nombres y Apellidos</label>
+                        <input type="text" id="auth-fullname" required placeholder="Escriba su nombre completo" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-3 text-sm text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-amber-500">
+                    </div>
+                    <div>
+                        <label class="text-[10px] font-bold text-zinc-400 uppercase tracking-wider block mb-1.5">Número de Celular</label>
+                        <input type="text" id="auth-phone" required placeholder="Ej: 987 654 321" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-3 text-sm text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-amber-500 font-mono">
+                    </div>
+                </div>
+
+                <!-- Campos específicos para Técnico -->
+                <div id="auth-worker-fields" class="hidden space-y-4 pt-2 border-t border-zinc-800/60">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="text-[10px] font-bold text-zinc-400 uppercase tracking-wider block mb-1.5">Tu Especialidad Principal</label>
+                            <select id="auth-specialty" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-3 text-sm text-zinc-300 focus:outline-none focus:border-amber-500">
+                                <option value="Gasfitería">Gasfitería</option>
+                                <option value="Electricidad">Electricidad</option>
+                                <option value="Pintura y Albañilería">Pintura y Albañilería</option>
+                                <option value="Cerrajería">Cerrajería</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="text-[10px] font-bold text-zinc-400 uppercase tracking-wider block mb-1.5">Años de Experiencia</label>
+                            <input type="number" id="auth-experience" min="1" max="50" placeholder="Ej: 5" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-3 text-sm text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-amber-500 font-mono">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="text-[10px] font-bold text-zinc-400 uppercase tracking-wider block mb-1.5">Breve Descripción de tu Trabajo</label>
+                        <textarea id="auth-desc" placeholder="Detalla qué servicios específicos realizas..." class="w-full h-20 bg-zinc-950 border border-zinc-800 rounded-xl p-3 text-sm text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-amber-500"></textarea>
+                    </div>
+                </div>
+
+                <!-- Selección de Plan Premium -->
+                <div class="pt-4 border-t border-zinc-850">
+                    <label class="text-[10px] font-bold text-zinc-400 uppercase tracking-wider block mb-2">Selecciona tu Membresía de Ingreso</label>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <label class="p-3.5 rounded-2xl border border-zinc-800 bg-zinc-950/60 hover:border-zinc-700 flex items-start gap-2.5 cursor-pointer">
+                            <input type="radio" name="premium-plan" value="gratis" checked onchange="updateSelectedPlan()" class="mt-1 accent-amber-500">
+                            <div>
+                                <p class="text-xs font-bold text-white">Plan Estándar (Gratis)</p>
+                                <p id="standard-plan-desc" class="text-[10px] text-zinc-500 mt-0.5">
+                                    ✓ Garantía Comunitaria de 48h<br>
+                                    ✓ Llamada Enmascarada de Privacidad
+                                </p>
+                            </div>
+                        </label>
+                        <label class="p-3.5 rounded-2xl border border-amber-500/30 bg-amber-500/5 hover:border-amber-500/50 flex items-start gap-2.5 cursor-pointer relative overflow-hidden">
+                            <div class="absolute right-0 top-0 text-[10px] bg-amber-500 text-zinc-950 px-2 py-0.5 font-bold rounded-bl-lg uppercase tracking-wider">Premium</div>
+                            <input type="radio" name="premium-plan" value="premium" onchange="updateSelectedPlan()" class="mt-1 accent-amber-500">
+                            <div>
+                                <p class="text-xs font-bold text-amber-400 flex items-center gap-1">👑 Oficios Ya! Pro</p>
+                                <p id="premium-plan-desc" class="text-[10px] text-zinc-400 mt-0.5">
+                                    ✓ Seguro Ampliado (S/. 1,500) & Mediación<br>
+                                    ✓ Programa "Puntos Barrio" (Canjes)<br>
+                                    ✓ Ficha de Hogar & SUNAT Express (Técnicos)
+                                </p>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full py-3.5 rounded-xl font-bold bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs tracking-wider transition-all uppercase flex items-center justify-center gap-2 shadow-lg shadow-amber-500/10">
+                    <i data-lucide="shield-check" class="w-4 h-4"></i>
+                    Verificar y Entrar a la App
+                </button>
+            </form>
+        </div>
+
+        <!-- ==========================================
+            TABLERO PRINCIPAL DE OPERACIONES (SÓLO SI ESTÁ AUTENTICADO)
+            ========================================== -->
+        <div id="dashboard-container" class="hidden">
+            
+            <!-- VISTA 1: DEMO INTERACTIVA -->
+            <div id="tab-content-demo" class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                
+                <!-- Simulador Móvil del Cliente (7 Columnas) -->
+                <div class="lg:col-span-7 flex flex-col gap-6" id="client-view-section">
+                    <div class="bg-zinc-900/60 rounded-3xl p-4 md:p-6 border border-zinc-800/80 backdrop-blur-sm relative">
+                        
+                        <!-- Simulación de Status del Teléfono -->
+                        <div class="flex items-center justify-between pb-4 mb-4 border-b border-zinc-800">
+                            <div class="flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                                <span class="text-xs font-bold font-mono text-zinc-300">OficiosYa! Mobile Client (Buscador)</span>
+                            </div>
+                            <span class="text-[10px] text-zinc-500 bg-zinc-950 px-2 py-1 rounded border border-zinc-850 font-mono">GPS Activo</span>
+                        </div>
+
+                        <!-- ESTADO 1: LISTA DE TÉCNICOS -->
+                        <div id="view-lista" class="space-y-6">
+                            <!-- Categorías en 1 Click -->
+                            <div>
+                                <p class="text-xs font-bold uppercase tracking-wider text-zinc-500 mb-3">Selecciona tu Emergencia</p>
+                                <div class="flex flex-wrap gap-2" id="categories-container">
+                                    <!-- Generado dinámicamente por JS -->
+                                </div>
+                            </div>
+
+                            <!-- Mapa de Ubicación estilo Radar -->
+                            <div class="bg-zinc-950 rounded-2xl p-4 border border-zinc-800 relative overflow-hidden h-44 flex flex-col justify-between">
+                                <div class="absolute inset-0 bg-[radial-gradient(#f59e0b_1px,transparent_1px)] [background-size:16px_16px] opacity-15"></div>
+                                
+                                <!-- Círculos de Onda de Radar -->
+                                <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-48 h-48 rounded-full border border-amber-500/10 radar-animation"></div>
+                                <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-24 h-24 rounded-full bg-amber-500/5 border border-amber-500/20"></div>
+
+                                <!-- Marcadores en Mapa -->
+                                <div class="absolute top-8 left-12 bg-zinc-900 border border-amber-500/40 rounded-full px-2 py-0.5 text-[10px] text-white flex items-center gap-1 shadow-lg">
+                                    👨‍🔧 Don Lucho <span class="text-emerald-400 text-[8px] font-bold">0.4 km</span>
+                                </div>
+                                <div class="absolute bottom-12 right-24 bg-zinc-900 border border-indigo-500/40 rounded-full px-2 py-0.5 text-[10px] text-white flex items-center gap-1 shadow-lg">
+                                    👷‍♂️ Carlos M. <span class="text-indigo-400 text-[8px] font-bold">1.1 km</span>
+                                </div>
+                                <div class="absolute top-12 right-12 bg-zinc-900 border border-pink-500/40 rounded-full px-2 py-0.5 text-[10px] text-white flex items-center gap-1 shadow-lg">
+                                    👩‍🔧 Ma' Elena <span class="text-pink-400 text-[8px] font-bold">0.8 km</span>
+                                </div>
+
+                                <div class="relative z-10 flex items-center gap-2 bg-zinc-900/90 p-2 rounded-lg border border-zinc-800 text-[10px]">
+                                    <i data-lucide="compass" class="w-4 h-4 text-amber-500 animate-spin"></i>
+                                    <span>Filtrando profesionales técnicos verificados en <strong>Paucarpata</strong></span>
+                                </div>
+                            </div>
+
+                            <!-- Lista de Técnicos -->
+                            <div class="space-y-3">
+                                <p class="text-xs font-bold uppercase tracking-wider text-zinc-500">Técnicos recomendados por tus vecinos</p>
+                                <div id="tecnicos-list" class="space-y-3">
+                                    <!-- Inyectado dinámicamente por JavaScript -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ESTADO 2: DETALLES Y CHAT INTERNO -->
+                        <div id="view-detalles" class="hidden space-y-4">
+                            <div class="flex items-center justify-between p-3 bg-zinc-950 rounded-2xl border border-zinc-850" id="selected-tecnico-header">
+                                <!-- Inyectado por JS -->
+                            </div>
+
+                            <!-- Barra de Llamada de Seguridad (Plan Gratis & Premium) -->
+                            <div class="p-3 bg-zinc-950 border border-zinc-800 rounded-2xl flex items-center justify-between text-xs">
+                                <span class="text-zinc-400 flex items-center gap-1.5">
+                                    <i data-lucide="phone" class="w-3.5 h-3.5 text-emerald-400"></i>
+                                    YapaLlamada Privada activa
+                                </span>
+                                <button onclick="simulateSecureCall()" class="bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-2.5 py-1 rounded-lg font-bold font-mono text-[10px]">
+                                    Llamar con Máscara
+                                </button>
+                            </div>
+
+                            <!-- Caja de Chat -->
+                            <div class="bg-zinc-950 rounded-2xl border border-zinc-800 overflow-hidden flex flex-col h-64">
+                                <div class="bg-zinc-900 p-3 border-b border-zinc-800 flex items-center justify-between">
+                                    <span class="text-xs font-bold text-zinc-300 flex items-center gap-2">
+                                        <i data-lucide="message-square" class="w-4 h-4 text-amber-500"></i>
+                                        Chat de Negociación Seguro
+                                    </span>
+                                    <span class="text-[10px] text-emerald-400 font-mono flex items-center gap-1">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span> En línea
+                                    </span>
+                                </div>
+                                <div id="chat-messages" class="flex-1 p-4 overflow-y-auto space-y-3 text-xs">
+                                    <!-- Mensajes -->
+                                </div>
+                                <form id="chat-form" onsubmit="handleSendMessage(event)" class="p-2 border-t border-zinc-800 bg-zinc-900 flex gap-2">
+                                    <input type="text" id="chat-input" placeholder="Propón el trabajo o describe tu daño..." class="flex-1 bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-zinc-100 focus:outline-none focus:border-amber-500">
+                                    <button type="submit" class="bg-amber-500 hover:bg-amber-400 text-zinc-950 px-4 py-2 rounded-xl text-xs font-bold">Enviar</button>
+                                </form>
+                            </div>
+
+                            <!-- Negociación de Presupuesto -->
+                            <div class="bg-zinc-950 rounded-2xl p-4 border border-zinc-800 space-y-4">
+                                <div>
+                                    <div class="flex justify-between items-center mb-1">
+                                        <label class="text-xs font-bold text-zinc-400 uppercase tracking-wider">Establecer Presupuesto (S/.)</label>
+                                        <span class="text-xs font-bold text-amber-400 font-mono" id="budget-display">S/. 60.00 SOL</span>
+                                    </div>
+                                    <input type="range" min="30" max="250" step="5" value="60" id="budget-slider" oninput="updateBudget(this.value)" class="w-full accent-amber-500">
+                                </div>
+
+                                <div class="grid grid-cols-2 gap-4 pt-2 border-t border-zinc-900 text-xs">
+                                    <div>
+                                        <p class="text-zinc-500">En Custodia Escrow (Vecino)</p>
+                                        <p class="text-sm font-bold text-white" id="escrow-display">S/. 60.00</p>
+                                    </div>
+                                    <div>
+                                        <p class="text-zinc-500">Comisión OficiosYa! (<span id="fee-percentage-label">5%</span>)</p>
+                                        <p class="text-sm font-bold text-amber-500" id="fee-display">S/. 3.00</p>
+                                    </div>
+                                </div>
+
+                                <button onclick="goToEscrow()" class="w-full py-3 rounded-xl font-bold bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs tracking-wide transition-all uppercase flex items-center justify-center gap-2">
+                                    <i data-lucide="lock" class="w-4 h-4"></i>
+                                    Proceder al Pago Seguro
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- ESTADO 3: PAGO EN CUSTODIA (ESCROW) -->
+                        <div id="view-escrow" class="hidden space-y-4">
+                            <div class="text-center p-4 bg-amber-500/10 border border-amber-500/20 rounded-2xl relative overflow-hidden" id="escrow-insurance-badge">
+                                <i data-lucide="shield-check" class="w-8 h-8 text-amber-500 mx-auto mb-2"></i>
+                                <h4 class="font-black text-white text-sm" id="escrow-badge-title">Garantía Oficios Ya! Activada</h4>
+                                <p class="text-xs text-zinc-400 mt-1 max-w-sm mx-auto" id="escrow-badge-desc">
+                                    El dinero de tu depósito será custodiado en la plataforma. Solo se liberará al técnico cuando confirmes tu entera satisfacción.
+                                </p>
+                            </div>
+
+                            <!-- Bloque Programa Puntos Barrio -->
+                            <div class="bg-indigo-950/20 border border-indigo-500/20 p-3.5 rounded-2xl flex items-center justify-between text-xs" id="points-escrow-badge">
+                                <div class="flex items-center gap-2">
+                                    <span class="p-1.5 bg-indigo-500/15 rounded-lg text-indigo-400 font-mono font-bold">💎</span>
+                                    <div>
+                                        <p class="font-bold text-white">Programa "Puntos Barrio"</p>
+                                        <p class="text-[10px] text-zinc-400" id="points-earned-label">Acumularás 60 puntos con este pago.</p>
+                                    </div>
+                                </div>
+                                <span class="text-[10px] bg-indigo-500/10 text-indigo-400 border border-indigo-500/30 px-2 py-0.5 rounded-md font-bold uppercase">PRO</span>
+                            </div>
+
+                            <div class="bg-zinc-950 rounded-2xl p-6 border border-zinc-800 text-center flex flex-col items-center">
+                                <p class="text-xs font-bold text-zinc-400 uppercase tracking-wider mb-3">Escanea el QR de Billetera Digital</p>
+                                
+                                <div class="flex gap-2 mb-4 bg-zinc-900 p-1 rounded-xl border border-zinc-850">
+                                    <button onclick="setPaymentMethod('yape')" id="pay-yape" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-purple-600 text-white">Yape</button>
+                                    <button onclick="setPaymentMethod('plin')" id="pay-plin" class="px-3 py-1.5 rounded-lg text-xs font-bold text-zinc-400">Plin</button>
+                                </div>
+
+                                <!-- QR SVG Placeholder -->
+                                <div class="bg-white p-4 rounded-2xl border border-zinc-700/50 mb-3" id="qr-container">
+                                    <svg class="w-32 h-32 text-purple-950 mx-auto" fill="currentColor" viewBox="0 0 24 24">
+                                        <path d="M3 3h6v6H3V3zm2 2v2h2V5H5zm8-2h6v6h-6V3zm2 2v2h2V5h-2zM3 13h6v6H3v-6zm2 2v2h2v-2H5zm13.5 0h-3v3h3v-3zM13 13h2v2h-2v-2zm2 2h2v2h-2v-2zm-2 2h2v2h-2v-2zm2 2h2v-2h-2v2zm2-2h2v-2h-2v2zm0-4h2v2h-2v-2zm-6 4h2v2h-2v-2z"/>
+                                    </svg>
+                                </div>
+
+                                <div class="space-y-1">
+                                    <p class="text-[10px] text-zinc-500">Monto total a transferir:</p>
+                                    <p class="text-xl font-black text-white" id="pay-amount-display">S/. 60.00</p>
+                                    <p class="text-[9px] text-amber-500">Operación respaldada por API REST en Java</p>
+                                </div>
+                            </div>
+
+                            <button onclick="confirmPayment()" class="w-full py-3.5 rounded-xl font-bold bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-xs tracking-wide transition-all uppercase flex items-center justify-center gap-2">
+                                <i data-lucide="check-circle" class="w-4 h-4"></i>
+                                Confirmar que ya transferí
+                            </button>
+                        </div>
+
+                        <!-- ESTADO 4: TRABAJO EN PROGRESO & CUPÓN -->
+                        <div id="view-progreso" class="hidden space-y-4">
+                            <div class="p-4 bg-zinc-950 rounded-2xl border border-zinc-850 flex items-center gap-4">
+                                <div class="p-3 bg-zinc-900 rounded-xl border border-zinc-800 text-2xl relative" id="progreso-avatar">
+                                    👨‍🔧
+                                </div>
+                                <div class="flex-1">
+                                    <span class="text-[9px] bg-amber-500/10 text-amber-400 border border-amber-500/30 px-2 py-0.5 rounded-md font-bold uppercase tracking-wider">Técnico en Camino</span>
+                                    <h4 class="font-bold text-white text-sm mt-1" id="progreso-tecnico-name">Lucho se dirige a tu hogar</h4>
+                                    <p class="text-xs text-zinc-400">Arribo estimado: <strong>15 - 25 minutos</strong></p>
+                                </div>
+                            </div>
+
+                            <!-- Cupón Automático B2B -->
+                            <div class="p-4 rounded-2xl bg-gradient-to-br from-indigo-950/40 via-zinc-900 to-zinc-950 border border-indigo-500/30 relative overflow-hidden" id="coupon-area">
+                                <!-- Inyectado por JS -->
+                            </div>
+
+                            <div class="bg-zinc-950 p-4 rounded-2xl border border-zinc-800 space-y-3">
+                                <p class="text-xs font-bold text-zinc-400 uppercase tracking-wider">Validación del Trabajo Concluido</p>
+                                <p class="text-xs text-zinc-400 leading-relaxed">
+                                    Haz clic a continuación únicamente cuando el técnico haya solucionado la emergencia de forma satisfactoria en tu hogar.
+                                </p>
+                                <button onclick="finishJob()" class="w-full py-3 px-4 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold rounded-xl text-xs uppercase transition-all">
+                                    Confirmar y Liberar Dinero de Custodia
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- ESTADO 5: COMPLETADO Y REPUTACIÓN -->
+                        <div id="view-completado" class="hidden space-y-4 text-center p-6">
+                            <div class="w-14 h-14 bg-emerald-500/20 text-emerald-400 rounded-full flex items-center justify-center mx-auto mb-3 border border-emerald-500/30">
+                                <i data-lucide="check-circle" class="w-8 h-8"></i>
+                            </div>
+                            <h3 class="text-xl font-black text-white">¡Transacción Finalizada!</h3>
+                            <p class="text-xs text-zinc-400 max-w-sm mx-auto leading-relaxed" id="completion-summary">
+                                El dinero ha sido liberado al monedero del técnico. Oficios Ya! ha cobrado su comisión del 5% correspondiente por mantenimiento seguro.
+                            </p>
+
+                            <!-- Reputación Comunitaria -->
+                            <div class="bg-zinc-950 p-4 rounded-2xl border border-zinc-850 text-left space-y-2.5">
+                                <div class="flex items-center gap-2">
+                                    <i data-lucide="sparkles" class="w-4 h-4 text-amber-500 animate-pulse"></i>
+                                    <span class="text-[10px] font-bold uppercase tracking-widest text-amber-400">Geo Reputación Colectiva</span>
+                                </div>
+                                <p class="text-xs text-zinc-300">
+                                    Tu validación vecinal ha sido indexada. El ranking hiperlocal del técnico ha mejorado automáticamente para toda la comunidad de su radio de cobertura.
+                                </p>
+                            </div>
+
+                            <button onclick="resetFlow()" class="px-6 py-2.5 bg-zinc-800 hover:bg-zinc-700 text-white rounded-xl text-xs font-bold transition-all">
+                                Volver al Inicio (Probar de nuevo)
+                            </button>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- ==========================================
+                    SIMULADOR MÓVIL DEL TRABAJADOR (7 Columnas)
+                    ========================================== -->
+                <div class="lg:col-span-7 hidden flex-col gap-6" id="worker-view-section">
+                    <div class="bg-zinc-900/60 rounded-3xl p-4 md:p-6 border border-zinc-800/80 backdrop-blur-sm relative">
+                        <!-- Simulación de Status del Teléfono del Técnico -->
+                        <div class="flex items-center justify-between pb-4 mb-4 border-b border-zinc-800">
+                            <div class="flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse" id="worker-status-dot"></span>
+                                <span class="text-xs font-bold font-mono text-zinc-300">OficiosYa! Worker Console</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-[10px] text-zinc-500 font-mono">Disponibilidad:</span>
+                                <button onclick="toggleWorkerAvailability()" id="worker-status-toggle" class="px-2 py-0.5 text-[9px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 rounded-full tracking-wider uppercase">
+                                    En Línea
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- PANEL GENERAL DE TRABAJADOR -->
+                        <div class="space-y-6">
+                            <!-- Tarjeta de Perfil Técnico & Rating -->
+                            <div class="p-4 bg-zinc-950 border border-zinc-800 rounded-2xl flex items-center justify-between">
+                                <div class="flex items-center gap-3">
+                                    <span class="text-3xl p-2 bg-zinc-900 rounded-xl border border-zinc-800">👷‍♂️</span>
+                                    <div>
+                                        <div class="flex items-center gap-1.5">
+                                            <h4 id="worker-panel-name" class="font-bold text-white text-sm">Cargando...</h4>
+                                            <span id="worker-panel-crown" class="hidden text-amber-400">👑</span>
+                                        </div>
+                                        <p id="worker-panel-specialty" class="text-xs text-zinc-400">Gasfitería • Paucarpata</p>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-xs text-zinc-500">Tu Reputación</p>
+                                    <p class="text-sm font-black text-amber-500">👍 100% (Nuevo)</p>
+                                </div>
+                            </div>
+
+                            <!-- MÓDULOS ADICIONALES PREMIUM TRABAJADOR (Ficha de Hogar & SUNAT Express) -->
+                            <div id="worker-premium-tools" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                <!-- Herramienta 1: Historial Clínico de la Vivienda -->
+                                <div class="p-3 bg-zinc-950 border border-zinc-850 rounded-2xl relative overflow-hidden" id="card-ficha-hogar">
+                                    <div class="flex items-center justify-between mb-1.5">
+                                        <p class="text-[10px] font-bold text-indigo-400 uppercase tracking-wider">Ficha de Hogar Pro</p>
+                                        <span class="text-[9px] bg-indigo-500/15 text-indigo-400 px-1.5 rounded" id="label-ficha-premium">PRO</span>
+                                    </div>
+                                    <p class="text-xs font-bold text-white">Instalaciones de Carlos R.</p>
+                                    <p class="text-[9px] text-zinc-400 mt-1">Último cambio: Cañerías de baño de PVC (Pavco, Mar 2026).</p>
+                                    <button onclick="viewFichaClinica()" class="w-full mt-2.5 py-1 bg-zinc-900 hover:bg-zinc-850 text-white rounded-lg text-[9px] font-bold transition-all border border-zinc-800">
+                                        Inspeccionar Ficha
+                                    </button>
+                                </div>
+
+                                <!-- Herramienta 2: SUNAT Express (Facturación) -->
+                                <div class="p-3 bg-zinc-950 border border-zinc-850 rounded-2xl relative overflow-hidden" id="card-sunat-express">
+                                    <div class="flex items-center justify-between mb-1.5">
+                                        <p class="text-[10px] font-bold text-amber-500 uppercase tracking-wider">SUNAT Express</p>
+                                        <span class="text-[9px] bg-amber-500/15 text-amber-400 px-1.5 rounded" id="label-sunat-premium">PRO</span>
+                                    </div>
+                                    <p class="text-xs font-bold text-white">Recibo por Honorarios Electrónico</p>
+                                    <p class="text-[9px] text-zinc-400 mt-1">Generación rápida con DNI/RUC del vecino verificado.</p>
+                                    <button onclick="simulateSunatBilling()" class="w-full mt-2.5 py-1 bg-zinc-900 hover:bg-zinc-850 text-white rounded-lg text-[9px] font-bold transition-all border border-zinc-800">
+                                        Emitir Recibo S/. 60.00
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Alertas de Emergencia en el Barrio -->
+                            <div class="space-y-3">
+                                <p class="text-xs font-bold uppercase tracking-wider text-zinc-500">Alertas de Emergencia Cercanas (&lt; 2km)</p>
+                                
+                                <div id="worker-emergency-card" class="p-4 rounded-2xl bg-zinc-950 border border-zinc-850 border-l-4 border-l-red-500 space-y-3">
+                                    <div class="flex justify-between items-start">
+                                        <div>
+                                            <span class="text-[9px] bg-red-500/15 text-red-400 px-2 py-0.5 rounded-full border border-red-500/20 font-bold uppercase">Urgente</span>
+                                            <h4 class="font-bold text-white text-sm mt-1.5">Fuga de Agua activa en cocina</h4>
+                                            <p class="text-xs text-zinc-400 mt-0.5">Vecino: Carlos R. (Calle Colón, 0.5 km)</p>
+                                        </div>
+                                        <span class="text-xs font-mono font-bold text-amber-400">S/. 60.00</span>
+                                    </div>
+                                    <p class="text-[11px] text-zinc-500">"El tubo debajo del caño principal se ha roto, necesito ayuda inmediata para sellar el pase."</p>
+                                    
+                                    <div class="flex gap-2 pt-1" id="worker-actions-area">
+                                        <button onclick="acceptJobAsWorker()" class="flex-1 py-2 bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-bold rounded-xl transition-all">
+                                            Aceptar Emergencia
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- MÓDULO PREMIUM: MAPA DE CALOR DE DEMANDA -->
+                            <div id="worker-premium-heatmap" class="p-4 bg-zinc-950 border border-zinc-850 rounded-2xl space-y-3">
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center gap-2">
+                                        <span class="text-amber-400 font-mono">👑</span>
+                                        <p class="text-xs font-bold uppercase tracking-wider text-zinc-300">Mapa de Calor de Demanda Pro</p>
+                                    </div>
+                                    <span class="px-2 py-0.5 text-[8px] font-mono font-bold bg-amber-500/10 text-amber-400 border border-amber-500/30 rounded">Exclusivo Socio Pro</span>
+                                </div>
+
+                                <!-- Bloqueo para no premium -->
+                                <div id="heatmap-locked" class="p-6 bg-zinc-900 rounded-xl border border-dashed border-zinc-800 text-center space-y-3">
+                                    <i data-lucide="lock" class="w-8 h-8 text-amber-500/50 mx-auto"></i>
+                                    <p class="text-xs font-bold text-zinc-300">Monitorea dónde se necesitan más servicios</p>
+                                    <p class="text-[11px] text-zinc-500 max-w-xs mx-auto leading-relaxed">
+                                        Mira qué calles de Paucarpata tienen fugas o cortocircuitos ahora mismo. Suscríbete al Plan Premium de Técnicos para desbloquear este mapa.
+                                    </p>
+                                    <button onclick="upgradeToPremiumInDemo()" class="px-4 py-2 bg-amber-500 hover:bg-amber-400 text-zinc-950 rounded-xl text-xs font-bold transition-all">
+                                        Activar Plan Premium Socio Pro
+                                    </button>
+                                </div>
+
+                                <!-- Mapa de calor interactivo (Solo Premium) -->
+                                <div id="heatmap-unlocked" class="hidden relative rounded-xl border border-zinc-800 h-40 bg-zinc-900/60 overflow-hidden">
+                                    <!-- Fondo Cuadrícula -->
+                                    <div class="absolute inset-0 bg-[radial-gradient(#27272a_1px,transparent_1px)] [background-size:16px_16px] opacity-60"></div>
+                                    
+                                    <!-- Puntos Calientes (Demand Heatspots) -->
+                                    <div class="absolute top-1/4 left-1/3 w-16 h-16 rounded-full bg-red-500/20 blur-xl animate-pulse"></div>
+                                    <div class="absolute top-1/4 left-1/3 w-6 h-6 rounded-full bg-red-500/35 border border-red-500 animate-pulse flex items-center justify-center text-[8px] font-black">12</div>
+                                    <p class="absolute top-1/4 left-1/3 ml-8 text-[9px] font-bold text-zinc-400">Av. Jesús (Gasfitería)</p>
+
+                                    <div class="absolute bottom-1/4 right-1/4 w-20 h-20 rounded-full bg-amber-500/20 blur-xl animate-pulse"></div>
+                                    <div class="absolute bottom-1/4 right-1/4 w-6 h-6 rounded-full bg-amber-500/35 border border-amber-500 animate-pulse flex items-center justify-center text-[8px] font-black">8</div>
+                                    <p class="absolute bottom-1/4 right-1/4 ml-8 text-[9px] font-bold text-zinc-400">Calle Colón (Electricidad)</p>
+
+                                    <div class="absolute top-2 left-2 bg-zinc-950/90 border border-zinc-800 px-2 py-1 rounded text-[9px] font-mono text-emerald-400 flex items-center gap-1">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+                                        Actualizado hace 2m
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- MÓDULO DE VERIFICACIÓN DE TRABAJO -->
+                            <div id="worker-verification-section" class="hidden p-4 rounded-2xl bg-zinc-950 border border-zinc-850 space-y-4">
+                                <div class="flex items-center gap-2">
+                                    <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i>
+                                    <span class="text-xs font-bold uppercase tracking-wider text-zinc-300">Evidencia Digital de Trabajo (REQUISITO ESCROW)</span>
+                                </div>
+                                <p class="text-[11px] text-zinc-400 leading-relaxed">
+                                    Para evitar disputas, sube una foto del trabajo concluido. El servidor de Oficios Ya! guardará esta evidencia.
+                                </p>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div onclick="simulatePhotoUpload('antes')" id="photo-antes" class="p-4 rounded-xl border border-dashed border-zinc-800 bg-zinc-900/40 text-center cursor-pointer hover:border-zinc-700 transition-all flex flex-col items-center justify-center gap-2">
+                                        <i data-lucide="camera" class="w-5 h-5 text-zinc-500"></i>
+                                        <span class="text-[10px] text-zinc-400 font-bold">Foto del Antes</span>
+                                    </div>
+                                    <div onclick="simulatePhotoUpload('despues')" id="photo-despues" class="p-4 rounded-xl border border-dashed border-zinc-800 bg-zinc-900/40 text-center cursor-pointer hover:border-zinc-700 transition-all flex flex-col items-center justify-center gap-2">
+                                        <i data-lucide="camera" class="w-5 h-5 text-zinc-500"></i>
+                                        <span class="text-[10px] text-zinc-400 font-bold">Foto del Después</span>
+                                    </div>
+                                </div>
+
+                                <button id="btn-request-release" disabled onclick="requestEscrowRelease()" class="w-full py-2.5 bg-zinc-800 text-zinc-500 text-xs font-bold rounded-xl transition-all cursor-not-allowed uppercase">
+                                    Solicitar Liberación de Fondos
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Columna Lateral de Datos de Negocio (5 Columnas - Compartida) -->
+                <div class="lg:col-span-5 flex flex-col gap-6">
+                    <!-- Info del Modelo Financiero Premium -->
+                    <div class="bg-zinc-900/40 border border-zinc-800/80 rounded-3xl p-6 relative overflow-hidden">
+                        <div class="absolute right-0 top-0 w-24 h-24 bg-amber-500/5 rounded-full blur-xl"></div>
+                        <div class="flex items-center gap-3 mb-4">
+                            <div class="p-2 bg-amber-500/10 text-amber-400 rounded-lg">
+                                <i data-lucide="crown" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-white text-base">Membresías Premium y Comisiones</h3>
+                                <p class="text-xs text-zinc-500 font-mono">Modelo SaaS de Doble Vía</p>
+                            </div>
+                        </div>
+
+                        <div class="p-4 bg-zinc-950 rounded-2xl border border-zinc-850 space-y-4">
+                            <div class="space-y-1">
+                                <p class="text-xs font-bold text-white flex items-center gap-1.5">
+                                    🏠 Suscripción Vecino Protegido <span class="text-[10px] text-amber-400 font-mono">S/. 19.90/mes</span>
+                                </p>
+                                <p class="text-[11px] text-zinc-400 leading-relaxed pl-5">
+                                    0% de comisión por transacción y Seguro de Hogar Activo contra daños de hasta **S/. 1,500** + **Mediación Legal de Conflictos Vecinales**.
+                                </p>
+                            </div>
+                            
+                            <div class="space-y-1 pt-3 border-t border-zinc-900">
+                                <p class="text-xs font-bold text-white flex items-center gap-1.5">
+                                    👑 Suscripción Socio Técnico Pro <span class="text-[10px] text-amber-400 font-mono">S/. 29.90/mes</span>
+                                </p>
+                                <p class="text-[11px] text-zinc-400 leading-relaxed pl-5">
+                                    Tasa de comisión de escrow de solo 2%, posicionamiento VIP, Acceso a Mapas de Demanda, **Ficha de Hogar Histórica** y **Facturación Sunat Express**.
+                                </p>
+                            </div>
+
+                            <div class="space-y-1 pt-3 border-t border-zinc-900">
+                                <p class="text-xs font-bold text-white flex items-center gap-1.5">
+                                    🌱 Plan Estándar (Gratis) <span class="text-[10px] text-zinc-500 font-mono">S/. 0.00</span>
+                                </p>
+                                <p class="text-[11px] text-zinc-400 leading-relaxed pl-5">
+                                    Garantía Comunitaria de 48 horas y Llamada Enmascarada de Privacidad.
+                                </p>
+                            </div>
+
+                            <!-- Simulador Dinámico según el Plan Activo -->
+                            <div class="p-3 bg-zinc-900 rounded-xl border border-zinc-800 space-y-1.5 text-xs font-mono">
+                                <div class="flex justify-between">
+                                    <span class="text-zinc-500">Presupuesto actual:</span>
+                                    <span class="text-white" id="panel-budget">S/. 60.00</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-zinc-500">Tasa de Comisión Aplicada:</span>
+                                    <span class="text-white" id="panel-rate-label">5% (Estándar)</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-zinc-500">Comisión de la App:</span>
+                                    <span class="text-amber-400" id="panel-fee">S/. 3.00</span>
+                                </div>
+                                <div class="flex justify-between border-t border-zinc-800 pt-1.5 mt-1 font-bold">
+                                    <span class="text-zinc-400">Pago Neto Técnico:</span>
+                                    <span class="text-emerald-400" id="panel-net">S/. 57.00</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bloque de Integración Java Backend -->
+                    <div class="bg-zinc-900/40 border border-zinc-800/80 rounded-3xl p-6">
+                        <div class="flex items-center gap-3 mb-4">
+                            <div class="p-2 bg-indigo-500/10 text-indigo-400 rounded-lg">
+                                <i data-lucide="store" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-white text-base">Backend Integrado en Java</h3>
+                                <p class="text-xs text-zinc-500">Fideicomisos e Identidades del Estado</p>
+                            </div>
+                        </div>
+                        <div class="space-y-3 text-xs text-zinc-400">
+                            <p>
+                                Toda la lógica transaccional de pagos recurrentes B2C y B2B está orquestada por microservicios en **Java Spring Boot**.
+                            </p>
+                            <ul class="space-y-2 pl-4 list-disc text-[11px]">
+                                <li>Control dinámico de comisiones (0% para Vecinos Premium / 2% para Técnicos Pro).</li>
+                                <li>Emisión automática de coberturas de seguros contra daños del hogar.</li>
+                                <li>Base de datos georreferenciada para el cálculo de calor de demanda.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- VISTA 2: DOCUMENTACIÓN Y NEGOCIO -->
+            <div id="tab-content-business" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <!-- Columna Izquierda -->
+                <div class="lg:col-span-6 space-y-6">
+                    <div class="bg-zinc-900/40 border border-zinc-800/80 rounded-3xl p-6">
+                        <div class="flex items-center gap-2 text-amber-500 mb-3">
+                            <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                            <span class="text-xs font-bold uppercase tracking-widest font-mono">Situación Problemática</span>
+                        </div>
+                        <h3 class="font-black text-xl text-white mb-2">Desconfianza e Informalidad</h3>
+                        <p class="text-sm text-zinc-400 leading-relaxed">
+                            En muchas comunidades del Perú, las familias sufren estafas y riesgos de seguridad al ingresar técnicos desconocidos a sus hogares para emergencias. Al mismo tiempo, los técnicos capacitados sufren para conseguir clientes estables debido a la falta de canales confiables.
+                        </p>
+                    </div>
+
+                    <div className="bg-zinc-900/40 border border-zinc-800/80 rounded-3xl p-6">
+                        <div class="flex items-center gap-2 text-indigo-400 mb-3">
+                            <i data-lucide="users" class="w-5 h-5"></i>
+                            <span class="text-xs font-bold uppercase tracking-widest font-mono">Análisis de Necesidades</span>
+                        </div>
+                        <div class="space-y-3 text-xs">
+                            <div class="p-3 bg-zinc-950 rounded-xl border border-zinc-850">
+                                <p class="font-bold text-white mb-1">Para Vecinos (Demanda)</p>
+                                <p class="text-zinc-400">La certeza y tranquilidad de saber exactamente quién ingresa a reparar su hogar y quién lo recomienda.</p>
+                            </div>
+                            <div class="p-3 bg-zinc-950 rounded-xl border border-zinc-850">
+                                <p class="font-bold text-white mb-1">Para Técnicos (Oferta)</p>
+                                <p class="text-zinc-400">Formalización de su labor de barrio, cobros garantizados digitalmente y trabajo constante a corta distancia de su casa.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Columna Derecha -->
+                <div class="lg:col-span-6 space-y-6">
+                    <div class="bg-zinc-900/40 border border-zinc-800/80 rounded-3xl p-6">
+                        <div class="flex items-center gap-2 text-emerald-400 mb-4">
+                            <i data-lucide="sparkles" class="w-5 h-5"></i>
+                            <span class="text-xs font-bold uppercase tracking-widest font-mono">Ejes de Innovación</span>
+                        </div>
+                        <div class="space-y-4 text-xs">
+                            <div class="flex gap-3">
+                                <div class="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center font-bold shrink-0">1</div>
+                                <div>
+                                    <p class="font-bold text-white">Custodia Escrow</p>
+                                    <p class="text-zinc-400 mt-1">Saca el riesgo de fraudes monetarios de la mesa asegurando el dinero.</p>
+                                </div>
+                            </div>
+                            <div class="flex gap-3">
+                                <div class="w-8 h-8 rounded-lg bg-amber-500/10 text-amber-400 flex items-center justify-center font-bold shrink-0">2</div>
+                                <div>
+                                    <p class="font-bold text-white">Geo Reputación Colectiva</p>
+                                    <p class="text-zinc-400 mt-1">Resalta las recomendaciones locales y vecinales directas de tu propia calle o cuadra.</p>
+                                </div>
+                            </div>
+                            <div class="flex gap-3">
+                                <div class="w-8 h-8 rounded-lg bg-indigo-500/10 text-indigo-400 flex items-center justify-center font-bold shrink-0">3</div>
+                                <div>
+                                    <p class="font-bold text-white">Economía de Barrio Integrada</p>
+                                    <p class="text-zinc-400 mt-1">Conexión con ferreterías de la zona para compra de repuestos mediante descuentos mutuos automáticos.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-zinc-800 bg-zinc-950 py-8 mt-16 text-center text-xs text-zinc-500">
+        <p>© 2026 Oficios Ya! - Construido con HTML, CSS, JavaScript y Backend en Java Spring Boot.</p>
+    </footer>
+
+    <!-- ==========================================
+        LÓGICA JAVASCRIPT DE LA SIMULACIÓN
+        ========================================== -->
+    <script>
+        // --- Estado de la Aplicación ---
+        let currentTab = 'demo';
+        let currentTheme = 'dark';
+        let selectedCategory = 'Todos';
+        let activeTechnician = null;
+        let selectedPaymentMethod = 'yape';
+        let activeBudget = 60;
+
+        // Nuevos Estados de Autenticación, Rol y Suscripciones Premium
+        let currentUser = null; 
+        let currentRole = 'cliente'; // 'cliente' o 'trabajador'
+        let currentPremiumPlan = 'gratis'; // 'gratis' o 'premium'
+        let isWorkerOnline = true;
+        let photoBeforeUploaded = false;
+        let photoAfterUploaded = false;
+
+        const technicians = [
+            { id: 1, name: "Don Lucho Benavides", category: "Gasfitería", specialty: "Fugas de agua, sanitarios y tuberías", distance: "0.4 km", rating: "98% (42 vecinos)", avatar: "👨‍🔧", cell: "987 654 321", premium: false, schedule: "Lun - Sáb: 8:00 AM - 6:00 PM", status: "EN_LINEA" },
+            { id: 2, name: "Ing. Carlos Mendoza", category: "Electricidad", specialty: "Cortocircuitos e instalaciones", distance: "1.1 km", rating: "95% (28 vecinos)", avatar: "👷‍♂️", cell: "912 345 678", premium: true, schedule: "Lun - Dom: 24 Horas (Urgencias)", status: "EN_LINEA" },
+            { id: 3, name: "Mamá Elena Quispe", category: "Pintura y Albañilería", specialty: "Acabados y pintura premium", distance: "0.8 km", rating: "100% (54 vecinos)", avatar: "👩‍🔧", cell: "934 567 890", premium: false, schedule: "Lun - Vie: 9:00 AM - 5:00 PM", status: "EN_LINEA" },
+            { id: 4, name: "Roberto 'Tito' Vera", category: "Cerrajería", specialty: "Apertura de puertas y chapas", distance: "1.7 km", rating: "91% (15 vecinos)", avatar: "👨‍🏭", cell: "955 443 322", premium: false, schedule: "Sáb - Dom: 10:00 AM - 8:00 PM", status: "FUERA_DE_LINEA" }
+        ];
+
+        const hardwareStores = {
+            "Gasfitería": { name: "Megafarretería 'El Progreso'", dist: "0.5 km", promo: "15% desc. en tubos de agua Pavco" },
+            "Electricidad": { name: "Ferretería 'Sumaq'", dist: "0.9 km", promo: "10% desc. en cables Indeco" },
+            "Pintura y Albañilería": { name: "Distribuidora de Pintura 'Multicolor'", dist: "1.2 km", promo: "20% desc. en pinturas Vencedor" },
+            "Cerrajería": { name: "Cerrajería y Multiservicios 'El Sol'", dist: "1.4 km", promo: "10% desc. en chapas Forte" }
+        };
+
+        const defaultChat = [
+            { sender: 'tech', text: "Hola vecino, cuénteme detalladamente, ¿cuál es el daño exacto para estimar el costo?" },
+            { sender: 'user', text: "Hola, es un problema urgente en el hogar que requiere revisión inmediata." }
+        ];
+
+        // --- SISTEMA DE TOAST NOTIFICACIONES CUSTOM ---
+        function showToast(title, message, isSuccess = true) {
+            const toast = document.getElementById('custom-toast');
+            const iconBg = document.getElementById('toast-icon-bg');
+            const icon = document.getElementById('toast-icon');
+            
+            document.getElementById('toast-title').innerText = title;
+            document.getElementById('toast-message').innerText = message;
+
+            if (isSuccess) {
+                iconBg.className = "p-2 rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/20";
+                icon.setAttribute('data-lucide', 'check-circle');
+            } else {
+                iconBg.className = "p-2 rounded-xl bg-amber-500/15 text-amber-400 border border-amber-500/20";
+                icon.setAttribute('data-lucide', 'alert-triangle');
+            }
+            lucide.createIcons();
+
+            toast.classList.remove('translate-x-80', 'opacity-0');
+            toast.classList.add('translate-x-0', 'opacity-100');
+
+            setTimeout(() => {
+                toast.classList.add('translate-x-80', 'opacity-0');
+                toast.classList.remove('translate-x-0', 'opacity-100');
+            }, 4000);
+        }
+
+        // --- SIMULACIONES DE FUNCIONES GRATIS Y PAGA ---
+        function simulateSecureCall() {
+            showToast("Estableciendo Llamada...", "Llamada con Enmascaramiento iniciada exitosamente. Tu número de teléfono real está protegido.", true);
+        }
+
+        function viewFichaClinica() {
+            if (currentPremiumPlan === 'gratis') {
+                showToast("Acceso Restringido", "La Ficha Histórica del Hogar es exclusiva para Socios Técnicos Pro.", false);
+                return;
+            }
+            showToast("Cargando Ficha Técnica", "Mostrando planos de conexiones eléctricas e historial preventivo del hogar.", true);
+        }
+
+        function simulateSunatBilling() {
+            if (currentPremiumPlan === 'gratis') {
+                showToast("Acceso Restringido", "La emisión rápida de Recibo por Honorarios Sunat Express es exclusiva para Socios Pro.", false);
+                return;
+            }
+            showToast("Procesando SUNAT...", "Recibo por honorarios electrónico emitido exitosamente. Enviado al RUC/DNI del vecino.", true);
+        }
+
+        // --- SELECCIÓN Y CONFIGURACIÓN DE ROLES ---
+        function setAuthRole(role) {
+            currentRole = role;
+            const btnCliente = document.getElementById('role-btn-cliente');
+            const btnTrabajador = document.getElementById('role-btn-trabajador');
+            const workerFields = document.getElementById('auth-worker-fields');
+            const premiumPlanDesc = document.getElementById('premium-plan-desc');
+            const standardPlanDesc = document.getElementById('standard-plan-desc');
+
+            if (role === 'cliente') {
+                btnCliente.className = "p-4 rounded-2xl border transition-all text-center flex flex-col items-center gap-2 bg-amber-500/10 border-amber-500/40 text-white";
+                btnTrabajador.className = "p-4 rounded-2xl border transition-all text-center flex flex-col items-center gap-2 bg-zinc-950/60 border-zinc-800 text-zinc-400 hover:border-zinc-700";
+                workerFields.classList.add('hidden');
+                standardPlanDesc.innerHTML = "✓ Garantía Comunitaria de 48h<br>✓ Llamada Enmascarada de Privacidad";
+                premiumPlanDesc.innerHTML = "✓ Seguro Ampliado (S/. 1,500) & Mediación<br>✓ Programa \"Puntos Barrio\" (Canjes)";
+            } else {
+                btnTrabajador.className = "p-4 rounded-2xl border transition-all text-center flex flex-col items-center gap-2 bg-amber-500/10 border-amber-500/40 text-white";
+                btnCliente.className = "p-4 rounded-2xl border transition-all text-center flex flex-col items-center gap-2 bg-zinc-950/60 border-zinc-800 text-zinc-400 hover:border-zinc-700";
+                workerFields.classList.remove('hidden');
+                standardPlanDesc.innerHTML = "✓ Visibilidad básica local<br>✓ Soporte técnico estándar";
+                premiumPlanDesc.innerHTML = "✓ Solo 2% Comisión, Corona (👑) y Mapa Calor<br>✓ Ficha Histórica & SUNAT Express";
+            }
+        }
+
+        function updateSelectedPlan() {
+            const plan = document.querySelector('input[name="premium-plan"]:checked').value;
+            currentPremiumPlan = plan;
+        }
+
+        // --- SIMULACIÓN DE CONSULTA RENIEC ---
+        function simularVerificacionReniec() {
+            const dniInput = document.getElementById('auth-dni').value.trim();
+            const statusText = document.getElementById('reniec-status');
+
+            if (dniInput.length !== 8 || isNaN(dniInput)) {
+                showToast("DNI Inválido", "El DNI debe tener exactamente 8 caracteres numéricos.", false);
+                return;
+            }
+
+            statusText.innerText = "Consultando servidores de RENIEC...";
+            statusText.className = "text-[9px] text-amber-400 block mt-1 font-mono animate-pulse";
+
+            setTimeout(() => {
+                statusText.innerText = "DNI Verificado por RENIEC. Datos recuperados con éxito.";
+                statusText.className = "text-[9px] text-emerald-400 block mt-1 font-mono";
+                
+                const index = parseInt(dniInput.substring(4, 8)) % 3;
+                const nombresSimulados = ["Carlos Rojas Mendoza", "Ana María Quispe", "Lucho Benavides S."] [index];
+                document.getElementById('auth-fullname').value = nombresSimulados;
+                
+                showToast("Validación Correcta", "RENIEC ha devuelto los datos del ciudadano.", true);
+            }, 1800);
+        }
+
+        // --- CONTROL DE LOGIN ---
+        function handleAuthSubmit(e) {
+            e.preventDefault();
+            const dni = document.getElementById('auth-dni').value.trim();
+            const fullname = document.getElementById('auth-fullname').value.trim();
+            const phone = document.getElementById('auth-phone').value.trim();
+
+            if (dni.length !== 8) {
+                showToast("Validación fallida", "Por favor, complete el DNI de 8 dígitos.", false);
+                return;
+            }
+
+            currentUser = { dni, fullname, phone, role: currentRole, plan: currentPremiumPlan };
+
+            // Cambiar interfaz
+            document.getElementById('view-auth').classList.add('hidden');
+            document.getElementById('dashboard-container').classList.remove('hidden');
+            document.getElementById('nav-tabs').classList.remove('hidden');
+
+            // Configurar badge del header
+            document.getElementById('user-badge').classList.remove('hidden');
+            document.getElementById('user-badge').classList.add('flex');
+            document.getElementById('user-avatar').innerText = currentRole === 'cliente' ? '🏠' : '👷‍♂️';
+            document.getElementById('user-display-name').innerText = fullname.split(' ')[0];
+            document.getElementById('user-display-role').innerText = currentRole + (currentPremiumPlan === 'premium' ? ' ⭐' : '');
+
+            // Mostrar coronas/medallas si es premium
+            const premiumBadge = document.getElementById('badge-premium-star');
+            if (currentPremiumPlan === 'premium') {
+                premiumBadge.classList.remove('hidden');
+            } else {
+                premiumBadge.classList.add('hidden');
+            }
+
+            // Mostrar el dashboard que le corresponde
+            const clientSection = document.getElementById('client-view-section');
+            const workerSection = document.getElementById('worker-view-section');
+
+            if (currentRole === 'cliente') {
+                clientSection.classList.remove('hidden');
+                clientSection.classList.add('flex');
+                workerSection.classList.add('hidden');
+                workerSection.classList.remove('flex');
+                
+                // Configurar escrow e insurance visuales según plan
+                configureClientEscrowBadge();
+            } else {
+                workerSection.classList.remove('hidden');
+                workerSection.classList.add('flex');
+                clientSection.classList.add('hidden');
+                clientSection.classList.remove('flex');
+
+                // Configurar datos en el Panel del Trabajador
+                document.getElementById('worker-panel-name').innerText = fullname;
+                document.getElementById('worker-panel-specialty').innerText = `${document.getElementById('auth-specialty').value} • Paucarpata`;
+
+                if (currentPremiumPlan === 'premium') {
+                    document.getElementById('worker-panel-crown').classList.remove('hidden');
+                    document.getElementById('heatmap-locked').classList.add('hidden');
+                    document.getElementById('heatmap-unlocked').classList.remove('hidden');
+
+                    // Desbloquear herramientas premium de trabajador visualmente
+                    document.getElementById('label-ficha-premium').innerText = "PRO ACTIVO";
+                    document.getElementById('label-sunat-premium').innerText = "PRO ACTIVO";
+                } else {
+                    document.getElementById('worker-panel-crown').classList.add('hidden');
+                    document.getElementById('heatmap-locked').classList.remove('hidden');
+                    document.getElementById('heatmap-unlocked').classList.add('hidden');
+
+                    // Bloquear herramientas premium de trabajador visualmente
+                    document.getElementById('label-ficha-premium').innerText = "BLOQUEADO";
+                    document.getElementById('label-sunat-premium').innerText = "BLOQUEADO";
+                }
+            }
+
+            // Forzar actualización inicial de presupuestos
+            updateBudget(activeBudget);
+
+            showToast("Acceso Concedido", `Has ingresado como ${currentRole} verificado en Plan ${currentPremiumPlan.toUpperCase()}.`, true);
+            renderCategories();
+            renderTechnicians();
+        }
+
+        function logout() {
+            currentUser = null;
+            document.getElementById('user-badge').classList.remove('flex');
+            document.getElementById('user-badge').classList.add('hidden');
+            document.getElementById('nav-tabs').classList.add('hidden');
+            document.getElementById('dashboard-container').classList.add('hidden');
+            document.getElementById('view-auth').classList.remove('hidden');
+            document.getElementById('auth-form').reset();
+            document.getElementById('reniec-status').innerText = "DNI sujeto a validación oficial del Estado";
+            document.getElementById('reniec-status').className = "text-[9px] text-zinc-500 block mt-1 font-mono";
+            resetFlow();
+        }
+
+        // --- SISTEMAS DE TRABAJADOR SIMULADOS ---
+        function toggleWorkerAvailability() {
+            const btn = document.getElementById('worker-status-toggle');
+            isWorkerOnline = !isWorkerOnline;
+            if (isWorkerOnline) {
+                btn.className = "px-2 py-0.5 text-[9px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 rounded-full tracking-wider uppercase";
+                btn.innerText = "En Línea";
+                showToast("Disponible", "Los vecinos de Paucarpata ahora pueden ver tu ubicación.", true);
+            } else {
+                btn.className = "px-2 py-0.5 text-[9px] font-bold bg-zinc-800 text-zinc-500 border border-zinc-700 rounded-full tracking-wider uppercase";
+                btn.innerText = "Fuera de Línea";
+                showToast("Modo Descanso", "Has desactivado tu visibilidad temporalmente.", false);
+            }
+        }
+
+        function acceptJobAsWorker() {
+            const actionsArea = document.getElementById('worker-actions-area');
+            actionsArea.innerHTML = `
+                <span class="text-xs text-amber-500 font-bold flex items-center gap-1.5 py-2">
+                    <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+                    Trabajo en desarrollo. Dirígete a la vivienda del vecino.
+                </span>
+            `;
+            
+            // Forzar estado Ocupado visual en consola del técnico
+            const btn = document.getElementById('worker-status-toggle');
+            btn.className = "px-2 py-0.5 text-[9px] font-bold bg-amber-500/10 text-amber-400 border border-amber-500/30 rounded-full tracking-wider uppercase";
+            btn.innerText = "Ocupado";
+            isWorkerOnline = false;
+
+            const dot = document.getElementById('worker-status-dot');
+            if (dot) {
+                dot.className = "w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse";
+            }
+
+            // Revelar sección de fotos de verificación
+            document.getElementById('worker-verification-section').classList.remove('hidden');
+            showToast("Urgencia Aceptada", "El cliente ha depositado el monto en custodia. Tu estado se actualizó a: OCUPADO.", true);
+        }
+
+        function simulatePhotoUpload(type) {
+            if (type === 'antes') {
+                photoBeforeUploaded = true;
+                const area = document.getElementById('photo-antes');
+                area.innerHTML = `
+                    <i data-lucide="check-circle" class="w-5 h-5 text-emerald-400"></i>
+                    <span class="text-[9px] text-emerald-400 font-bold">Evidencia subida</span>
+                `;
+            } else {
+                photoAfterUploaded = true;
+                const area = document.getElementById('photo-despues');
+                area.innerHTML = `
+                    <i data-lucide="check-circle" class="w-5 h-5 text-emerald-400"></i>
+                    <span class="text-[9px] text-emerald-400 font-bold">Evidencia subida</span>
+                `;
+            }
+            lucide.createIcons();
+
+            // Activar botón de liberación si se subieron ambas
+            if (photoBeforeUploaded && photoAfterUploaded) {
+                const btn = document.getElementById('btn-request-release');
+                btn.removeAttribute('disabled');
+                btn.className = "w-full py-2.5 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-xs font-bold rounded-xl transition-all uppercase";
+                btn.innerText = "Solicitar Liberación de Fondos";
+            }
+        }
+
+        function requestEscrowRelease() {
+            showToast("Solicitud Enviada", "Evidencias procesadas. Notificando al vecino para liberar custodia.", true);
+            const actionsArea = document.getElementById('worker-actions-area');
+            actionsArea.innerHTML = `
+                <span class="text-xs text-emerald-400 font-bold flex items-center gap-1.5 py-2">
+                    ✓ Esperando validación final del vecino en el hogar.
+                </span>
+            `;
+        }
+
+        function upgradeToPremiumInDemo() {
+            currentPremiumPlan = 'premium';
+            currentUser.plan = 'premium';
+            document.getElementById('user-display-role').innerText = currentRole + ' ⭐';
+            document.getElementById('badge-premium-star').classList.remove('hidden');
+            document.getElementById('worker-panel-crown').classList.remove('hidden');
+            document.getElementById('heatmap-locked').classList.add('hidden');
+            document.getElementById('heatmap-unlocked').classList.remove('hidden');
+            
+            // Actualizar etiquetas premium
+            document.getElementById('label-ficha-premium').innerText = "PRO ACTIVO";
+            document.getElementById('label-sunat-premium').innerText = "PRO ACTIVO";
+
+            updateBudget(activeBudget);
+            showToast("Membresía Activada", "Felicidades, ahora eres un Socio Técnico Pro con comisiones reducidas al 2%.", true);
+        }
+
+        // --- SISTEMAS DE CLIENTE ---
+        function configureClientEscrowBadge() {
+            const badge = document.getElementById('escrow-insurance-badge');
+            const title = document.getElementById('escrow-badge-title');
+            const desc = document.getElementById('escrow-badge-desc');
+            const pointsBadge = document.getElementById('points-escrow-badge');
+
+            if (currentPremiumPlan === 'premium') {
+                badge.className = "text-center p-4 bg-amber-500/10 border border-amber-500/30 rounded-2xl relative overflow-hidden shimmer-premium text-zinc-950";
+                title.innerHTML = "👑 Plan Premium: Seguro Ampliado S/. 1,500";
+                desc.innerHTML = "Cuentas con cobertura integral ante daños y acceso inmediato a **Mediación Vecinal de Conflictos** en Paucarpata.";
+                desc.classList.remove('text-zinc-400');
+                desc.classList.add('text-zinc-900', 'font-medium');
+                
+                pointsBadge.className = "bg-indigo-950/20 border border-indigo-500/20 p-3.5 rounded-2xl flex items-center justify-between text-xs";
+                document.getElementById('points-earned-label').innerText = `Acumularás ${activeBudget} Puntos Barrio con este servicio.`;
+            } else {
+                badge.className = "text-center p-4 bg-amber-500/10 border border-amber-500/20 rounded-2xl relative overflow-hidden";
+                title.innerText = "Garantía Básica Comunitaria Activa";
+                desc.innerText = "Tu dinero está custodiado y cuentas con Garantía de 48 horas ante trabajos deficientes y soporte técnico estándar.";
+                desc.classList.add('text-zinc-400');
+                desc.classList.remove('text-zinc-900', 'font-medium');
+
+                pointsBadge.className = "bg-zinc-950/20 border border-zinc-850 p-3.5 rounded-2xl flex items-center justify-between text-xs opacity-50";
+                document.getElementById('points-earned-label').innerText = "Regístrate en el plan Premium para acumular Puntos Barrio.";
+            }
+        }
+
+        function renderCategories() {
+            const container = document.getElementById('categories-container');
+            const categories = ['Todos', 'Gasfitería', 'Electricidad', 'Pintura y Albañilería', 'Cerrajería'];
+            container.innerHTML = '';
+            
+            categories.forEach(cat => {
+                const activeClass = selectedCategory === cat 
+                    ? 'bg-amber-500 text-zinc-950 font-bold' 
+                    : 'bg-zinc-950 border border-zinc-800 text-zinc-400 hover:border-zinc-700';
+                
+                container.innerHTML += `
+                    <button onclick="filterCategory('${cat}')" class="px-3 py-1.5 rounded-xl text-xs font-medium transition-all ${activeClass}">
+                        ${cat}
+                    </button>
+                `;
+            });
+        }
+
+        function renderTechnicians() {
+            const container = document.getElementById('tecnicos-list');
+            container.innerHTML = '';
+            
+            const filtered = selectedCategory === 'Todos' 
+                ? technicians 
+                : technicians.filter(t => t.category === selectedCategory);
+
+            // Ordenar los premium primero
+            const sorted = [...filtered].sort((a,b) => b.premium - a.premium);
+
+            sorted.forEach(tech => {
+                const premiumBadge = tech.premium ? `
+                    <span class="flex items-center gap-0.5 text-[9px] bg-amber-500/15 text-amber-400 px-1.5 py-0.5 rounded-full border border-amber-500/20 font-bold uppercase tracking-wider">
+                        👑 Socio Pro
+                    </span>` : '';
+                
+                // Badge de estado de disponibilidad dinámica
+                const statusBadge = tech.status === 'OCUPADO' 
+                    ? `<span class="text-[9px] bg-amber-500/15 text-amber-500 px-2 py-0.5 rounded-full border border-amber-500/20">Ocupado (En Servicio)</span>`
+                    : (tech.status === 'EN_LINEA' 
+                        ? `<span class="text-[9px] bg-emerald-500/15 text-emerald-400 px-2 py-0.5 rounded-full border border-emerald-500/20">Disponible</span>`
+                        : `<span class="text-[9px] bg-zinc-800 text-zinc-500 px-2 py-0.5 rounded-full border border-zinc-700">Desconectado</span>`);
+
+                // Bloquear botón si el técnico ya está ocupado
+                const buttonDisabled = tech.status === 'OCUPADO' ? 'disabled style="opacity: 0.5; cursor: not-allowed;"' : '';
+                const buttonText = tech.status === 'OCUPADO' ? 'Ocupado' : 'Contratar';
+                
+                container.innerHTML += `
+                    <div class="p-4 rounded-2xl bg-zinc-950 border ${tech.premium ? 'border-amber-500/40 bg-gradient-to-r from-zinc-950 to-amber-950/20' : 'border-zinc-800'} hover:border-amber-500/40 transition-all flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                        <div class="flex items-center gap-3">
+                            <span class="text-3xl p-2 bg-zinc-900 rounded-xl border border-zinc-800">${tech.avatar}</span>
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <h4 class="font-bold text-white text-sm">${tech.name}</h4>
+                                    ${premiumBadge}
+                                    ${statusBadge}
+                                </div>
+                                <p class="text-xs text-zinc-400">${tech.category} • <span class="text-amber-400">${tech.specialty}</span></p>
+                                <p class="text-[10px] text-zinc-500 mt-1 flex items-center gap-1 font-mono">🕒 Horario: ${tech.schedule}</p>
+                                <div class="flex items-center gap-4 mt-1.5">
+                                    <span class="text-[11px] text-zinc-500">${tech.distance}</span>
+                                    <span class="text-[11px] text-zinc-300">👍 ${tech.rating}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <button onclick="selectTechnician(${tech.id})" class="w-full md:w-auto px-4 py-2 bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-bold rounded-xl transition-all" ${buttonDisabled}>
+                            ${buttonText}
+                        </button>
+                    </div>
+                `;
+            });
+        }
+
+        function filterCategory(cat) {
+            selectedCategory = cat;
+            renderCategories();
+            renderTechnicians();
+        }
+
+        function selectTechnician(id) {
+            activeTechnician = technicians.find(t => t.id === id);
+            
+            document.getElementById('selected-tecnico-header').innerHTML = `
+                <div class="flex items-center gap-3">
+                    <span class="text-2xl p-1 bg-zinc-900 rounded-lg">${activeTechnician.avatar}</span>
+                    <div>
+                        <h4 class="text-sm font-bold text-white">${activeTechnician.name}</h4>
+                        <p class="text-xs text-zinc-400">${activeTechnician.category} • ${activeTechnician.distance}</p>
+                    </div>
+                </div>
+                <button onclick="showListaView()" class="text-xs text-zinc-500 hover:text-white underline font-medium">Atrás</button>
+            `;
+
+            const chatMessages = document.getElementById('chat-messages');
+            chatMessages.innerHTML = '';
+            defaultChat.forEach(msg => {
+                const isUser = msg.sender === 'user';
+                chatMessages.innerHTML += `
+                    <div class="max-w-[80%] p-2.5 rounded-2xl ${isUser ? 'bg-amber-500 text-zinc-950 font-medium ml-auto rounded-tr-none' : 'bg-zinc-900 text-zinc-300 mr-auto rounded-tl-none border border-zinc-800'}">
+                        <p>${msg.text}</p>
+                    </div>
+                `;
+            });
+
+            document.getElementById('view-lista').classList.add('hidden');
+            document.getElementById('view-detalles').classList.remove('hidden');
+        }
+
+        function showListaView() {
+            document.getElementById('view-detalles').classList.add('hidden');
+            document.getElementById('view-lista').classList.remove('hidden');
+        }
+
+        function handleSendMessage(e) {
+            e.preventDefault();
+            const input = document.getElementById('chat-input');
+            const text = input.value.trim();
+            if (!text) return;
+
+            const container = document.getElementById('chat-messages');
+            container.innerHTML += `
+                <div class="max-w-[80%] p-2.5 rounded-2xl bg-amber-500 text-zinc-950 font-medium ml-auto rounded-tr-none">
+                    <p>${text}</p>
+                </div>
+            `;
+            input.value = '';
+            container.scrollTop = container.scrollHeight;
+
+            setTimeout(() => {
+                container.innerHTML += `
+                    <div class="max-w-[80%] p-2.5 rounded-2xl bg-zinc-900 text-zinc-300 mr-auto rounded-tl-none border border-zinc-800">
+                        <p>Excelente vecino, entiendo. Procedamos a registrar el presupuesto pactado para iniciar el viaje.</p>
+                    </div>
+                `;
+                container.scrollTop = container.scrollHeight;
+            }, 1500);
+        }
+
+        function updateBudget(val) {
+            activeBudget = parseFloat(val);
+            document.getElementById('budget-display').innerText = `S/. ${activeBudget.toFixed(2)} SOL`;
+            document.getElementById('escrow-display').innerText = `S/. ${activeBudget.toFixed(2)}`;
+            
+            // Actualizar visualización de puntos acumulados en tiempo real si es premium
+            if (currentPremiumPlan === 'premium') {
+                document.getElementById('points-earned-label').innerText = `Acumularás ${Math.round(activeBudget)} Puntos Barrio con este servicio.`;
+            }
+
+            // Lógica de cálculo de comisión condicional basada en el plan premium activo
+            let feePercent = 0.05; // 5% por defecto
+            if (currentRole === 'cliente' && currentPremiumPlan === 'premium') {
+                feePercent = 0.00; // Vecino Protegido: 0% Comisión
+            } else if (currentRole === 'trabajador' && currentPremiumPlan === 'premium') {
+                feePercent = 0.02; // Técnico Pro: 2% Comisión
+            }
+
+            const fee = activeBudget * feePercent;
+            document.getElementById('fee-display').innerText = `S/. ${fee.toFixed(2)}`;
+            document.getElementById('fee-percentage-label').innerText = `${(feePercent * 100)}%`;
+            
+            document.getElementById('panel-budget').innerText = `S/. ${activeBudget.toFixed(2)}`;
+            document.getElementById('panel-fee').innerText = `S/. ${fee.toFixed(2)}`;
+            document.getElementById('panel-net').innerText = `S/. ${(activeBudget - fee).toFixed(2)}`;
+            document.getElementById('panel-rate-label').innerText = `${(feePercent * 100)}% ${currentPremiumPlan === 'premium' ? '(Plan Pro)' : '(Estándar)'}`;
+        }
+
+        function goToEscrow() {
+            document.getElementById('pay-amount-display').innerText = `S/. ${activeBudget.toFixed(2)}`;
+            document.getElementById('view-detalles').classList.add('hidden');
+            document.getElementById('view-escrow').classList.remove('hidden');
+        }
+
+        function setPaymentMethod(method) {
+            selectedPaymentMethod = method;
+            const yapeBtn = document.getElementById('pay-yape');
+            const plinBtn = document.getElementById('pay-plin');
+            const qrContainer = document.getElementById('qr-container');
+
+            if (method === 'yape') {
+                yapeBtn.className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-purple-600 text-white";
+                plinBtn.className = "px-3 py-1.5 rounded-lg text-xs font-bold text-zinc-400";
+                qrContainer.innerHTML = `
+                    <svg class="w-32 h-32 text-purple-700 mx-auto" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M3 3h6v6H3V3zm2 2v2h2V5H5zm8-2h6v6h-6V3zm2 2v2h2V5h-2zM3 13h6v6H3v-6zm2 2v2h2v-2H5zm13.5 0h-3v3h3v-3zM13 13h2v2h-2v-2zm2 2h2v2h-2v-2zm-2 2h2v2h-2v-2zm2 2h2v-2h-2v2zm2-2h2v-2h-2v2zm0-4h2v2h-2v-2zm-6 4h2v2h-2v-2z"/>
+                    </svg>
+                `;
+            } else {
+                plinBtn.className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-500 text-white";
+                yapeBtn.className = "px-3 py-1.5 rounded-lg text-xs font-bold text-zinc-400";
+                qrContainer.innerHTML = `
+                    <svg class="w-32 h-32 text-sky-500 mx-auto" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M3 3h6v6H3V3zm2 2v2h2V5H5zm8-2h6v6h-6V3zm2 2v2h2V5h-2zM3 13h6v6H3v-6zm2 2v2h2v-2H5zm13.5 0h-3v3h3v-3zM13 13h2v2h-2v-2zm2 2h2v2h-2v-2zm-2 2h2v2h-2v-2zm2 2h2v-2h-2v2zm2-2h2v-2h-2v2zm0-4h2v2h-2v-2zm-6 4h2v2h-2v-2z"/>
+                    </svg>
+                `;
+            }
+        }
+
+        function confirmPayment() {
+            document.getElementById('view-escrow').classList.add('hidden');
+            document.getElementById('view-progreso').classList.remove('hidden');
+
+            document.getElementById('progreso-avatar').innerText = activeTechnician.avatar;
+            document.getElementById('progreso-tecnico-name').innerText = `${activeTechnician.name} está viajando a tu casa`;
+
+            // Forzar cambio de estado en la simulación a Ocupado
+            activeTechnician.status = "OCUPADO";
+            renderTechnicians();
+
+            // Cambiar la insignia visual en la ventana de progreso del vecino
+            const badgeProgreso = document.getElementById('view-progreso').querySelector('#view-progreso span');
+            if (badgeProgreso) {
+                badgeProgreso.innerText = "Técnico Ocupado (En Camino)";
+                badgeProgreso.className = "text-[9px] bg-amber-500/15 text-amber-400 border border-amber-500/30 px-2 py-0.5 rounded-md font-bold uppercase tracking-wider animate-pulse";
+            }
+
+            const store = hardwareStores[activeTechnician.category] || hardwareStores["Gasfitería"];
+            const couponArea = document.getElementById('coupon-area');
+            couponArea.innerHTML = `
+                <div class="absolute right-0 bottom-0 translate-x-4 translate-y-4 text-indigo-500/10">
+                    <i data-lucide="store" class="w-24 h-24"></i>
+                </div>
+                <div class="flex items-center gap-2 mb-2">
+                    <i data-lucide="gift" class="w-4 h-4 text-indigo-400"></i>
+                    <span class="text-[10px] font-bold uppercase tracking-widest text-indigo-400">Yapa de Barrio</span>
+                </div>
+                <h5 class="font-bold text-white text-xs">Cupón Inteligente Activado</h5>
+                <p class="text-[11px] text-zinc-400 mt-1">Como contrataste un servicio de <strong>${activeTechnician.category}</strong>, tienes beneficios en:</p>
+                <div class="mt-3 p-3 rounded-xl bg-zinc-950/80 border border-indigo-500/20 flex justify-between items-center relative z-10">
+                    <div>
+                        <p class="text-xs font-bold text-indigo-400">${store.name}</p>
+                        <p class="text-[9px] text-zinc-500">Ubicado a ${store.dist}</p>
+                        <p class="text-xs text-emerald-400 font-bold mt-1">${store.promo}</p>
+                    </div>
+                    <span class="text-xs font-mono font-black border-2 border-dashed border-indigo-500 text-indigo-400 px-2 py-1 rounded bg-indigo-500/10">BARRIO5</span>
+                </div>
+            `;
+            lucide.createIcons();
+        }
+
+        function finishJob() {
+            document.getElementById('view-progreso').classList.add('hidden');
+            document.getElementById('view-completado').classList.remove('hidden');
+
+            // Devolver al técnico a estado Disponible tras culminar con éxito
+            if (activeTechnician) {
+                activeTechnician.status = "EN_LINEA";
+                renderTechnicians();
+            }
+
+            let feePercent = 0.05;
+            if (currentUser && currentUser.plan === 'premium') {
+                feePercent = currentRole === 'cliente' ? 0.00 : 0.02;
+            }
+
+            const fee = activeBudget * feePercent;
+            const net = activeBudget - fee;
+            document.getElementById('completion-summary').innerHTML = `
+                Se ha liberado el pago de <strong>S/. ${net.toFixed(2)}</strong> a la cuenta de ${activeTechnician.name}. Oficios Ya! retuvo S/. ${fee.toFixed(2)} de comisión por la transacción segura.
+            `;
+        }
+
+        function resetFlow() {
+            activeTechnician = null;
+            document.getElementById('view-completado').classList.add('hidden');
+            document.getElementById('view-lista').classList.remove('hidden');
+        }
+
+        // --- Cambiar de Pestaña ---
+        function switchTab(tab) {
+            currentTab = tab;
+            const btnDemo = document.getElementById('btn-tab-demo');
+            const btnBusiness = document.getElementById('btn-tab-business');
+            const contentDemo = document.getElementById('tab-content-demo');
+            const contentBusiness = document.getElementById('tab-content-business');
+
+            if (tab === 'demo') {
+                btnDemo.className = "flex items-center gap-2 px-4 py-2 rounded-lg text-xs md:text-sm font-bold transition-all bg-amber-500 text-zinc-950 shadow-md";
+                btnBusiness.className = "flex items-center gap-2 px-4 py-2 rounded-lg text-xs md:text-sm font-bold transition-all text-zinc-400 hover:text-white";
+                contentDemo.classList.remove('hidden');
+                contentBusiness.classList.add('hidden');
+            } else {
+                btnBusiness.className = "flex items-center gap-2 px-4 py-2 rounded-lg text-xs md:text-sm font-bold transition-all bg-amber-500 text-zinc-950 shadow-md";
+                btnDemo.className = "flex items-center gap-2 px-4 py-2 rounded-lg text-xs md:text-sm font-bold transition-all text-zinc-400 hover:text-white";
+                contentBusiness.classList.remove('hidden');
+                contentDemo.classList.add('hidden');
+            }
+        }
+
+        // --- Alternar Tema de Color ---
+        function toggleTheme() {
+            const html = document.documentElement;
+            const toggler = document.getElementById('theme-toggler');
+            if (currentTheme === 'dark') {
+                currentTheme = 'light';
+                html.classList.add('light');
+                document.body.className = "bg-zinc-50 text-zinc-900 min-h-screen font-sans antialiased transition-colors duration-300";
+                toggler.innerHTML = `<i data-lucide="moon" class="w-4 h-4"></i>`;
+            } else {
+                currentTheme = 'dark';
+                html.classList.remove('light');
+                document.body.className = "bg-zinc-950 text-zinc-100 min-h-screen font-sans antialiased transition-colors duration-300";
+                toggler.innerHTML = `<i data-lucide="sun" class="w-4 h-4"></i>`;
+            }
+            lucide.createIcons();
+        }
+
+        // --- Inicio ---
+        window.onload = function() {
+            lucide.createIcons();
+        };
+    </script>
+</body>
+</html>
